@@ -716,6 +716,38 @@
     ["مراجعة Production", "ITI 5", "Cost 5"],
     ["حل Production", "QA 5", "Programming 5"]
   ];
+  const $ = (id) => document.getElementById(id);
+  const STORAGE_KEY = "alcommandos-progress-v1";
+  const DAY_KEY = "alcommandos-active-day-v1";
+  const TOTAL = subjects.reduce((n, s) => n + s.pre + s.post, 0);
+
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) { state = {}; }
+
+  let activeDay = 0;
+  try {
+    const d = parseInt(localStorage.getItem(DAY_KEY), 10);
+    if (!isNaN(d) && d >= 0 && d < plan.length) activeDay = d;
+  } catch (e) {}
+
+  function renderStats() {
+    let done = 0;
+    subjects.forEach(s => {
+      for (let i = 1; i <= s.pre + s.post; i++) if (state[s.name + "-" + i]) done++;
+    });
+    const pct = Math.round((done / TOTAL) * 100);
+    $("doneTotal").textContent = done;
+    $("remainTotal").textContent = TOTAL - done;
+    $("percent").textContent = pct + "%";
+    $("overallText").textContent = done + " من " + TOTAL;
+    $("overallBar").style.width = pct + "%";
+  }
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    renderStats();
+  }
+
   // Creates a highly detailed Realistic Tactical Sidearm (Beretta M9 / Glock Tactical) SVG button
   function createPistolButton(id, displayNum, isChecked, onToggle) {
     const btn = document.createElement("button");
